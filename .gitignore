@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+outputs/
+MUJOCO_LOG.TXT
+*.log
+.DS_Store

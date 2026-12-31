@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mujoco-rl-release-gate"
+version = "0.1.0"
+description = "Sim-to-Sim Reality Gap & Hardware-Health Release Gate Bench for MuJoCo Quadruped RL Policies (Unitree Go1 / mujoco_playground)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "mujoco>=3.2.0",
+    "numpy>=1.26.0",
+    "pillow>=10.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
