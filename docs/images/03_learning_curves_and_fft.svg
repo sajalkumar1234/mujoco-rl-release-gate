@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 440" width="1120" height="440" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<rect x="0.5" y="0.5" width="1119" height="439" rx="14" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="36" y="38" font-size="18" font-weight="700" fill="#1f2328">Real RL Training Curves vs. 500 Hz Actuator Torque FFT Spectrum</text>
+<text x="36" y="59" font-size="12.5" fill="#59636e">High scalar training reward does not guarantee safe hardware deployment — FFT &amp; release-gate telemetry expose hidden chatter and dive-bomb hacks.</text>
+<rect x="66" y="98" width="456" height="268" rx="6" fill="#f6f8fa" stroke="#e1e6eb"/>
+<text x="66" y="86" font-size="13.5" font-weight="700" fill="#1f2328">A. ARS-V2t Training Reward (best-so-far vs. iteration)</text>
+<line x1="66" y1="366.0" x2="522" y2="366.0" stroke="#dfe4e9" stroke-width="1"/>
+<text x="56" y="370.0" font-size="11" fill="#59636e" text-anchor="end">0</text>
+<line x1="66" y1="315.0" x2="522" y2="315.0" stroke="#dfe4e9" stroke-width="1"/>
+<text x="56" y="319.0" font-size="11" fill="#59636e" text-anchor="end">2</text>
+<line x1="66" y1="263.9" x2="522" y2="263.9" stroke="#dfe4e9" stroke-width="1"/>
+<text x="56" y="267.9" font-size="11" fill="#59636e" text-anchor="end">4</text>
+<line x1="66" y1="212.9" x2="522" y2="212.9" stroke="#dfe4e9" stroke-width="1"/>
+<text x="56" y="216.9" font-size="11" fill="#59636e" text-anchor="end">6</text>
+<line x1="66" y1="161.8" x2="522" y2="161.8" stroke="#dfe4e9" stroke-width="1"/>
+<text x="56" y="165.8" font-size="11" fill="#59636e" text-anchor="end">8</text>
+<line x1="66" y1="110.8" x2="522" y2="110.8" stroke="#dfe4e9" stroke-width="1"/>
+<text x="56" y="114.8" font-size="11" fill="#59636e" text-anchor="end">10</text>
+<line x1="66.0" y1="98" x2="66.0" y2="366" stroke="#dfe4e9" stroke-width="1"/>
+<text x="66.0" y="384" font-size="11" fill="#59636e" text-anchor="middle">1</text>
+<line x1="169.0" y1="98" x2="169.0" y2="366" stroke="#dfe4e9" stroke-width="1"/>
+<text x="169.0" y="384" font-size="11" fill="#59636e" text-anchor="middle">8</text>
+<line x1="286.6" y1="98" x2="286.6" y2="366" stroke="#dfe4e9" stroke-width="1"/>
+<text x="286.6" y="384" font-size="11" fill="#59636e" text-anchor="middle">16</text>
+<line x1="404.3" y1="98" x2="404.3" y2="366" stroke="#dfe4e9" stroke-width="1"/>
+<text x="404.3" y="384" font-size="11" fill="#59636e" text-anchor="middle">24</text>
+<line x1="522.0" y1="98" x2="522.0" y2="366" stroke="#dfe4e9" stroke-width="1"/>
+<text x="522.0" y="384" font-size="11" fill="#59636e" text-anchor="middle">32</text>
+<text x="294.0" y="406" font-size="11.5" font-weight="600" fill="#424a53" text-anchor="middle">ARS-V2t Iteration</text>
+<text x="24" y="232.0" font-size="11.5" font-weight="600" fill="#424a53" text-anchor="middle" transform="rotate(-90 24 232.0)">Episode Reward</text>
+<polyline fill="none" stroke="#cf222e" stroke-opacity="0.35" stroke-width="1.6" stroke-dasharray="4 3" points="66.0,343.9 80.7,272.9 95.4,379.2 110.1,304.7 124.8,186.3 139.5,295.8 154.3,301.2 169.0,230.5 183.7,157.3 198.4,137.7 213.1,165.7 227.8,181.4 242.5,177.5 257.2,135.2 271.9,166.0 286.6,209.4 301.4,164.9 316.1,173.4 330.8,151.7 345.5,153.9 360.2,155.5 374.9,171.0 389.6,121.6 404.3,146.0"/>
+<polyline fill="none" stroke="#cf222e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="66.0,343.9 80.7,272.9 95.4,272.9 110.1,272.9 124.8,186.3 139.5,186.3 154.3,186.3 169.0,186.3 183.7,157.3 198.4,137.7 213.1,137.7 227.8,137.7 242.5,137.7 257.2,135.2 271.9,135.2 286.6,135.2 301.4,135.2 316.1,135.2 330.8,135.2 345.5,135.2 360.2,135.2 374.9,135.2 389.6,121.6 404.3,121.6"/>
+<polyline fill="none" stroke="#1a7f37" stroke-opacity="0.35" stroke-width="1.6" stroke-dasharray="4 3" points="66.0,338.1 80.7,332.8 95.4,331.1 110.1,329.2 124.8,327.4 139.5,330.2 154.3,319.9 169.0,328.5 183.7,297.0 198.4,265.9 213.1,263.9 227.8,263.9 242.5,265.3 257.2,266.4 271.9,263.4 286.6,265.0 301.4,264.2 316.1,276.2 330.8,264.3 345.5,265.4 360.2,266.0 374.9,268.1 389.6,268.7 404.3,266.1 419.0,265.2 433.7,264.9 448.5,268.4 463.2,269.2 477.9,268.1 492.6,269.5 507.3,267.8 522.0,269.0"/>
+<polyline fill="none" stroke="#1a7f37" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="66.0,338.1 80.7,332.8 95.4,331.1 110.1,329.2 124.8,327.4 139.5,327.4 154.3,319.9 169.0,319.9 183.7,297.0 198.4,265.9 213.1,263.9 227.8,263.9 242.5,263.9 257.2,263.9 271.9,263.4 286.6,263.4 301.4,263.4 316.1,263.4 330.8,263.4 345.5,263.4 360.2,263.4 374.9,263.4 389.6,263.4 404.3,263.4 419.0,263.4 433.7,263.4 448.5,263.4 463.2,263.4 477.9,263.4 492.6,263.4 507.3,263.4 522.0,263.4"/>
+<circle cx="404.3" cy="121.6" r="4.5" fill="#cf222e" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="522.0" cy="263.4" r="4.5" fill="#1a7f37" stroke="#ffffff" stroke-width="1.5"/>
+<rect x="412.3" y="99.6" width="102" height="36" rx="6" fill="#ffebe9" stroke="#ff8182"/><text x="419.3" y="115.6" font-size="10.5" font-weight="700" fill="#a40e26">BLOCK (1/8)</text><text x="419.3" y="129.6" font-size="10" fill="#a40e26">0.86 &#8594; 9.57</text>
+<rect x="412.0" y="275.4" width="108" height="36" rx="6" fill="#dafbe1" stroke="#6fdd8b"/><text x="419.0" y="291.4" font-size="10.5" font-weight="700" fill="#116329">PASS (8/8)</text><text x="419.0" y="305.4" font-size="10" fill="#116329">1.09 &#8594; 4.02</text>
+<rect x="78" y="110" width="212" height="44" rx="5" fill="#ffffff" fill-opacity="0.92" stroke="#d0d7de"/><line x1="88" y1="124" x2="108" y2="124" stroke="#cf222e" stroke-width="2.6"/><text x="114" y="128" font-size="10.8" fill="#1f2328">go1_naive_rl (dive-bomb hack)</text><line x1="88" y1="142" x2="108" y2="142" stroke="#1a7f37" stroke-width="2.6"/><text x="114" y="146" font-size="10.8" fill="#1f2328">go1_production_dr_rl (DR + reg.)</text>
+<rect x="616" y="98" width="468" height="268" rx="6" fill="#f6f8fa" stroke="#e1e6eb"/>
+<rect x="772.0" y="99" width="311.0" height="266" fill="#ffebe9" fill-opacity="0.58"/>
+<text x="616" y="86" font-size="13.5" font-weight="700" fill="#1f2328">B. 500 Hz Torque FFT Spectrum (nominal_flat)</text>
+<line x1="616" y1="366.0" x2="1084" y2="366.0" stroke="#dfe4e9" stroke-width="1"/>
+<text x="606" y="370.0" font-size="11" fill="#59636e" text-anchor="end">0%</text>
+<line x1="616" y1="299.0" x2="1084" y2="299.0" stroke="#dfe4e9" stroke-width="1"/>
+<text x="606" y="303.0" font-size="11" fill="#59636e" text-anchor="end">20%</text>
+<line x1="616" y1="232.0" x2="1084" y2="232.0" stroke="#dfe4e9" stroke-width="1"/>
+<text x="606" y="236.0" font-size="11" fill="#59636e" text-anchor="end">40%</text>
+<line x1="616" y1="165.0" x2="1084" y2="165.0" stroke="#dfe4e9" stroke-width="1"/>
+<text x="606" y="169.0" font-size="11" fill="#59636e" text-anchor="end">60%</text>
+<line x1="616" y1="98.0" x2="1084" y2="98.0" stroke="#dfe4e9" stroke-width="1"/>
+<text x="606" y="102.0" font-size="11" fill="#59636e" text-anchor="end">80%</text>
+<line x1="616.0" y1="98" x2="616.0" y2="366" stroke="#dfe4e9" stroke-width="1"/>
+<text x="616.0" y="384" font-size="11" fill="#59636e" text-anchor="middle">0</text>
+<line x1="668.0" y1="98" x2="668.0" y2="366" stroke="#dfe4e9" stroke-width="1"/>
+<text x="668.0" y="384" font-size="11" fill="#59636e" text-anchor="middle">5</text>
+<line x1="720.0" y1="98" x2="720.0" y2="366" stroke="#dfe4e9" stroke-width="1"/>
+<text x="720.0" y="384" font-size="11" fill="#59636e" text-anchor="middle">10</text>
+<line x1="772.0" y1="98" x2="772.0" y2="366" stroke="#dfe4e9" stroke-width="1"/>
+<text x="772.0" y="384" font-size="11" fill="#59636e" text-anchor="middle">15</text>
+<line x1="824.0" y1="98" x2="824.0" y2="366" stroke="#dfe4e9" stroke-width="1"/>
+<text x="824.0" y="384" font-size="11" fill="#59636e" text-anchor="middle">20</text>
+<line x1="876.0" y1="98" x2="876.0" y2="366" stroke="#dfe4e9" stroke-width="1"/>
+<text x="876.0" y="384" font-size="11" fill="#59636e" text-anchor="middle">25</text>
+<line x1="928.0" y1="98" x2="928.0" y2="366" stroke="#dfe4e9" stroke-width="1"/>
+<text x="928.0" y="384" font-size="11" fill="#59636e" text-anchor="middle">30</text>
+<line x1="980.0" y1="98" x2="980.0" y2="366" stroke="#dfe4e9" stroke-width="1"/>
+<text x="980.0" y="384" font-size="11" fill="#59636e" text-anchor="middle">35</text>
+<line x1="1032.0" y1="98" x2="1032.0" y2="366" stroke="#dfe4e9" stroke-width="1"/>
+<text x="1032.0" y="384" font-size="11" fill="#59636e" text-anchor="middle">40</text>
+<line x1="1084.0" y1="98" x2="1084.0" y2="366" stroke="#dfe4e9" stroke-width="1"/>
+<text x="1084.0" y="384" font-size="11" fill="#59636e" text-anchor="middle">45</text>
+<line x1="772.0" y1="98" x2="772.0" y2="366" stroke="#cf222e" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="778.0" y="114" font-size="10.5" font-weight="700" fill="#a40e26">15 Hz Chatter Gate</text>
+<text x="1074" y="114" font-size="10" fill="#a40e26" text-anchor="end">&gt;15 Hz danger zone</text>
+<text x="850.0" y="406" font-size="11.5" font-weight="600" fill="#424a53" text-anchor="middle">Torque Frequency (Hz)</text>
+<text x="572" y="232.0" font-size="11.5" font-weight="600" fill="#424a53" text-anchor="middle" transform="rotate(-90 572 232.0)">Power Share (%)</text>
+<polyline fill="none" stroke="#d97706" stroke-opacity="0.95" stroke-width="2.6" stroke-linejoin="round" points="620.0,365.4 627.6,364.8 635.6,364.7 643.2,364.2 651.2,360.0 658.8,231.4 666.8,363.3 674.4,364.9 682.4,364.7 690.0,365.1 698.0,359.0 705.6,365.4 713.6,365.5 721.2,365.2 729.2,365.5 736.8,365.2 744.8,365.8 752.4,365.8 760.4,365.8 768.0,365.8 776.0,365.8 783.6,365.9 791.6,365.9 799.2,365.9 807.2,365.3 814.8,365.9 822.8,365.9 830.4,365.9 838.4,365.9 846.0,280.8 854.0,366.0 861.6,366.0 869.6,365.9 877.2,366.0 885.2,365.8 892.8,366.0 900.8,366.0 908.4,313.8 916.4,366.0 924.0,365.9 932.0,366.0 939.6,366.0 947.6,366.0 955.2,366.0 963.2,366.0 970.8,366.0 978.8,366.0 986.4,366.0 994.4,366.0 1002.0,366.0 1010.0,366.0 1017.6,366.0 1025.6,366.0 1033.2,366.0 1041.2,366.0 1048.8,366.0 1056.8,365.8 1064.4,366.0 1072.4,366.0 1080.0,366.0"/>
+<polyline fill="none" stroke="#0969da" stroke-opacity="0.8" stroke-width="2.0" stroke-linejoin="round" points="620.0,363.4 627.6,348.6 635.6,360.4 643.2,146.0 651.2,357.1 658.8,359.0 666.8,329.0 674.4,362.2 682.4,363.3 690.0,364.1 698.0,355.3 705.6,364.8 713.6,365.4 721.2,363.8 729.2,365.8 736.8,365.6 744.8,365.3 752.4,365.7 760.4,365.8 768.0,365.8 776.0,365.8 783.6,365.9 791.6,365.9 799.2,365.9 807.2,365.9 814.8,365.9 822.8,365.9 830.4,365.9 838.4,365.9 846.0,365.9 854.0,365.9 861.6,365.9 869.6,366.0 877.2,366.0 885.2,366.0 892.8,366.0 900.8,366.0 908.4,366.0 916.4,366.0 924.0,366.0 932.0,366.0 939.6,366.0 947.6,366.0 955.2,366.0 963.2,366.0 970.8,366.0 978.8,366.0 986.4,366.0 994.4,366.0 1002.0,366.0 1010.0,366.0 1017.6,366.0 1025.6,366.0 1033.2,365.9 1041.2,366.0 1048.8,366.0 1056.8,365.9 1064.4,366.0 1072.4,366.0 1080.0,366.0"/>
+<polyline fill="none" stroke="#1a7f37" stroke-opacity="0.95" stroke-width="2.6" stroke-linejoin="round" points="620.0,361.9 627.6,356.6 635.6,356.4 643.2,157.4 651.2,355.2 658.8,361.3 666.8,330.2 674.4,358.8 682.4,363.5 690.0,364.7 698.0,342.0 705.6,364.9 713.6,365.0 721.2,364.1 729.2,365.7 736.8,365.6 744.8,364.6 752.4,365.7 760.4,365.7 768.0,365.8 776.0,365.7 783.6,365.9 791.6,365.9 799.2,365.9 807.2,365.9 814.8,365.9 822.8,366.0 830.4,365.9 838.4,365.9 846.0,366.0 854.0,365.9 861.6,366.0 869.6,366.0 877.2,366.0 885.2,366.0 892.8,366.0 900.8,366.0 908.4,366.0 916.4,366.0 924.0,366.0 932.0,366.0 939.6,366.0 947.6,366.0 955.2,366.0 963.2,366.0 970.8,366.0 978.8,366.0 986.4,366.0 994.4,366.0 1002.0,366.0 1010.0,366.0 1017.6,366.0 1025.6,366.0 1033.2,365.9 1041.2,366.0 1048.8,366.0 1056.8,365.8 1064.4,366.0 1072.4,366.0 1080.0,366.0"/>
+<rect x="838" y="124" width="236" height="62" rx="5" fill="#ffffff" fill-opacity="0.94" stroke="#d0d7de"/>
+<line x1="848" y1="140" x2="866" y2="140" stroke="#d97706" stroke-width="2.6"/><text x="872" y="143.5" font-size="10.4" fill="#1f2328">vibrating_penguin_hack (57.8% &gt;15 Hz)</text>
+<line x1="848" y1="158" x2="866" y2="158" stroke="#0969da" stroke-width="2.6"/><text x="872" y="161.5" font-size="10.4" fill="#1f2328">smooth_trot_baseline (3.5% &gt;15 Hz)</text>
+<line x1="848" y1="176" x2="866" y2="176" stroke="#1a7f37" stroke-width="2.6"/><text x="872" y="179.5" font-size="10.4" fill="#1f2328">go1_production_dr_rl (3.3% &gt;15 Hz)</text>
+<text x="36" y="422" font-size="11" fill="#6e7781">Source: Unitree Go1 (500 Hz MuJoCo) | Local ARS-V2t (23.9s on 8 CPU workers) | Dashed lines = center policy reward; solid = best-so-far.</text>
+</svg>
