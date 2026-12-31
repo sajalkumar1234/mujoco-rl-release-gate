@@ -10,6 +10,11 @@ from .config import (
     StressScenario,
 )
 from .brax_export import export_brax_ppo_params_to_npz
+from .interactive_viewer import (
+    InteractiveEpisodeStepper,
+    ViewerEpisode,
+    launch_interactive_viewer,
+)
 from .policies import (
     FragileHighGainPolicy,
     LocomotionPolicy,
@@ -44,6 +49,7 @@ __all__ = [
     "Go1EvalSim",
     "Go1HardwareSpec",
     "HOME_JOINT_POS",
+    "InteractiveEpisodeStepper",
     "JOINT_NAMES",
     "LocomotionPolicy",
     "MujocoPlaygroundMLPPolicy",
@@ -55,8 +61,10 @@ __all__ = [
     "StressScenario",
     "TrainingHistory",
     "VibratingPenguinPolicy",
+    "ViewerEpisode",
     "compute_hardware_metrics",
     "export_brax_ppo_params_to_npz",
+    "launch_interactive_viewer",
     "naive_rl_config",
     "production_dr_rl_config",
     "save_mlp_checkpoint",

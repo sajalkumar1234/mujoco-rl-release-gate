@@ -12,9 +12,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import time
-import mujoco
-import mujoco.viewer
 
 from mujoco_rl_release_gate import (
     Go1EvalSim,
@@ -22,10 +19,12 @@ from mujoco_rl_release_gate import (
     SmoothTrotPolicy,
     StressScenario,
     VibratingPenguinPolicy,
+    ViewerEpisode,
+    launch_interactive_viewer,
 )
 
 
-def run_demo(use_viewer: bool = False, realtime: bool = True) -> None:
+def run_demo(use_viewer: bool = False, realtime: bool = True, autoplay: bool = False) -> None:
     sim = Go1EvalSim()
     out_dir = PROJECT_ROOT / "outputs" / "milestone1"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -73,30 +72,39 @@ def run_demo(use_viewer: bool = False, realtime: bool = True) -> None:
             print(f"\nSaved tracking camera renders & JSON summary to: {out_dir}")
 
     if use_viewer:
-        sim.reset_for_scenario(scenarios[0])
-        with mujoco.viewer.launch_passive(sim.model, sim.data) as viewer:
-            viewer.cam.type = mujoco.mjtCamera.mjCAMERA_TRACKING
-            viewer.cam.trackbodyid = sim.trunk_body_id
-            viewer.cam.azimuth = 135
-            viewer.cam.elevation = -18
-            viewer.cam.distance = 1.65
-
-            step_counter = 0
-
-            def on_step() -> None:
-                nonlocal step_counter
-                step_counter += 1
-                if step_counter % 8 == 0 and viewer.is_running():
-                    viewer.sync()
-                    if realtime:
-                        time.sleep(sim.dt * 8)
-
-            sim.set_step_callback(on_step)
-            execute_runs()
-            print("\nDemo finished! Close the MuJoCo window to exit.")
-            while viewer.is_running():
-                time.sleep(0.05)
-                viewer.sync()
+        episodes = [
+            ViewerEpisode(
+                label="smooth_trot_baseline",
+                policy=SmoothTrotPolicy(),
+                scenario=scenarios[0],
+                badge="PASS (8/8) — Hand-Tuned Trot",
+            ),
+            ViewerEpisode(
+                label="vibrating_penguin_hack",
+                policy=VibratingPenguinPolicy(),
+                scenario=scenarios[0],
+                badge="BLOCK (3/8) — 57.8% >15Hz Chatter",
+            ),
+            ViewerEpisode(
+                label="smooth_trot_baseline",
+                policy=SmoothTrotPolicy(),
+                scenario=scenarios[1],
+                badge="PASS (8/8) — Hand-Tuned Trot",
+            ),
+            ViewerEpisode(
+                label="vibrating_penguin_hack",
+                policy=VibratingPenguinPolicy(),
+                scenario=scenarios[1],
+                badge="BLOCK (3/8) — 57.8% >15Hz Chatter",
+            ),
+        ]
+        launch_interactive_viewer(
+            sim,
+            episodes,
+            title="Project 2 Milestone 1: Smooth Trot vs. Vibrating Penguin",
+            realtime=realtime,
+            autoplay=autoplay,
+        )
     else:
         execute_runs()
 
@@ -105,10 +113,11 @@ def run_demo(use_viewer: bool = False, realtime: bool = True) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Project 2 Milestone 1 Unitree Go1 demo.")
-    parser.add_argument("--viewer", action="store_true", help="Launch live 3D MuJoCo viewer (use mjpython).")
+    parser.add_argument("--viewer", action="store_true", help="Launch interactive 3D MuJoCo viewer (use mjpython).")
     parser.add_argument("--fast", action="store_true", help="Run viewer without real-time sleep.")
+    parser.add_argument("--autoplay", action="store_true", help="Auto-play all episodes with a 1.5s countdown.")
     args = parser.parse_args()
-    run_demo(use_viewer=args.viewer, realtime=not args.fast)
+    run_demo(use_viewer=args.viewer, realtime=not args.fast, autoplay=args.autoplay)
 
 
 if __name__ == "__main__":

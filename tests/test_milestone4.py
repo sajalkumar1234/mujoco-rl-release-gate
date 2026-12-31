@@ -6,7 +6,16 @@ import importlib.util
 import re
 from pathlib import Path
 
-from mujoco_rl_release_gate import PROJECT_ROOT
+import mujoco
+
+from mujoco_rl_release_gate import (
+    Go1EvalSim,
+    InteractiveEpisodeStepper,
+    MujocoPlaygroundMLPPolicy,
+    PROJECT_ROOT,
+    StressScenario,
+    ViewerEpisode,
+)
 
 
 REQUIRED_DOCS = [
@@ -69,3 +78,86 @@ def test_showdown_script_imports_and_loads_checkpoints() -> None:
     assert scenario.seam_height_m == 0.014
     assert (PROJECT_ROOT / "policies" / "go1_naive_rl.npz").exists()
     assert (PROJECT_ROOT / "policies" / "go1_production_dr_rl.npz").exists()
+
+
+def test_interactive_viewer_stepper_pause_replay_reset_slowmo_and_switch() -> None:
+    sim = Go1EvalSim()
+    sc = StressScenario(
+        name="warehouse_stress",
+        duration_s=2.0,
+        floor_friction_mu=0.35,
+        control_latency_ms=30.0,
+        payload_mass_kg=2.0,
+        seam_height_m=0.014,
+        shove_time_s=1.5,
+        shove_impulse_n=70.0,
+        imu_gyro_noise_std=0.20,
+        imu_gravity_noise_std=0.04,
+    )
+    naive = MujocoPlaygroundMLPPolicy(PROJECT_ROOT / "policies" / "go1_naive_rl.npz", name="go1_naive_rl")
+    prod = MujocoPlaygroundMLPPolicy(
+        PROJECT_ROOT / "policies" / "go1_production_dr_rl.npz", name="go1_production_dr_rl"
+    )
+    episodes = [
+        ViewerEpisode(label="go1_naive_rl", policy=naive, scenario=sc, badge="BLOCK (1/8)"),
+        ViewerEpisode(label="go1_production_dr_rl", policy=prod, scenario=sc, badge="PASS (8/8)"),
+    ]
+
+    stepper = InteractiveEpisodeStepper(sim, episodes)
+    assert stepper.state == "ready"
+    assert stepper.step_idx == 0
+
+    # SPACE starts running from t=0
+    stepper.handle_key(ord(" "))
+    assert stepper.state == "running"
+
+    # Step until naive RL crashes
+    for _ in range(500):
+        if not stepper.step_once():
+            break
+    assert stepper.state == "fell"
+    assert stepper.step_idx > 0
+    assert stepper.fall_time_s is not None
+
+    # SPACE replays from t=0
+    stepper.handle_key(ord(" "))
+    assert stepper.state == "running"
+    assert stepper.step_idx == 0
+
+    # Step slightly, then simulate MuJoCo left-panel Reset button click
+    for _ in range(20):
+        stepper.step_once()
+    assert stepper.step_idx == 20
+    assert not stepper.detect_external_reset()
+    mujoco.mj_resetData(sim.model, sim.data)
+    assert stepper.detect_external_reset()
+
+    # R restarts cleanly from t=0
+    stepper.handle_key(ord("R"))
+    assert stepper.state == "running"
+    assert stepper.step_idx == 0
+
+    # S cycles slow-mo speed
+    stepper.handle_key(ord("S"))
+    assert stepper.speed_scale == 0.5
+    stepper.handle_key(ord("S"))
+    assert stepper.speed_scale == 0.25
+    stepper.handle_key(ord("S"))
+    assert stepper.speed_scale == 1.0
+
+    # N / 1 switches episodes into paused ready state
+    stepper.handle_key(ord("N"))
+    assert stepper.episode_idx == 1
+    assert stepper.state == "ready"
+    stepper.handle_key(ord("1"))
+    assert stepper.episode_idx == 0
+    assert stepper.state == "ready"
+
+    # HUD overlay returns valid MuJoCo set_texts tuples
+    hud = stepper.hud_texts()
+    assert len(hud) == 2
+    for font, gridpos, left_txt, right_txt in hud:
+        assert isinstance(left_txt, str) and isinstance(right_txt, str)
+        assert font is not None and gridpos is not None
+
+    sim.close()

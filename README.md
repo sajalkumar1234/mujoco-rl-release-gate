@@ -99,6 +99,8 @@ python3 -m venv .venv
 .venv/bin/mjpython scripts/demo_milestone1.py --viewer
 ```
 
+**Interactive 3D Viewer Controls (`--viewer`):** Starts **paused at `t = 0.00 s`** so nothing happens abruptly, with an on-screen HUD. Use **`SPACE`** to play/pause/replay, **`R`** or MuJoCo's left-panel **Reset** button to restart from `t = 0`, **`S`** to cycle slow-motion (`1.0x / 0.5x / 0.25x`), **`1–N` / `N` / `P`** to switch policies/episodes, and **`A`** (or `--autoplay`) to auto-play all episodes with a `1.5 s` countdown.
+
 > **Note on Google Colab GPU PPO (`mujoco_playground`):** Open [`notebooks/train_go1_mujoco_playground.ipynb`](notebooks/train_go1_mujoco_playground.ipynb) in Colab (**T4 GPU**), train **Naive PPO** vs. **Production DR PPO** on `Go1JoystickFlatTerrain` (JAX/MJX + Brax), drop the exported `.npz` files into `policies/`, and run `scripts/run_release_gate.py --checkpoint policies/go1_naive_ppo.npz --checkpoint policies/go1_production_dr_ppo.npz`.
 
 ---

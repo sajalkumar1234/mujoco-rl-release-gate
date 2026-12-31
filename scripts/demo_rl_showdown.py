@@ -16,18 +16,16 @@ from __future__ import annotations
 import argparse
 import html
 import json
-import time
 from pathlib import Path
 from typing import Any
-
-import mujoco
-import mujoco.viewer
 
 from mujoco_rl_release_gate import (
     Go1EvalSim,
     MujocoPlaygroundMLPPolicy,
     PROJECT_ROOT,
     StressScenario,
+    ViewerEpisode,
+    launch_interactive_viewer,
 )
 
 
@@ -302,6 +300,7 @@ def generate_learning_curves_and_fft_svg(
 def run_showdown(
     use_viewer: bool = False,
     realtime: bool = True,
+    autoplay: bool = False,
     out_dir: Path | None = None,
 ) -> None:
     sim = Go1EvalSim()
@@ -368,40 +367,27 @@ def run_showdown(
             print(f"  [vector chart        ] saved {svg_path.name}")
 
     if use_viewer:
-        sim.reset_for_scenario(scenario)
-        with mujoco.viewer.launch_passive(sim.model, sim.data) as viewer:
-            viewer.cam.type = mujoco.mjtCamera.mjCAMERA_TRACKING
-            viewer.cam.trackbodyid = sim.trunk_body_id
-            viewer.cam.azimuth = 135
-            viewer.cam.elevation = -18
-            viewer.cam.distance = 1.65
-
-            step_counter = 0
-
-            def on_step() -> None:
-                nonlocal step_counter
-                step_counter += 1
-                if step_counter % 8 == 0 and viewer.is_running():
-                    viewer.sync()
-                    if realtime:
-                        time.sleep(sim.dt * 8)
-
-            sim.set_step_callback(on_step)
-            print("\n=== Live 3D RL Showdown: go1_naive_rl vs. go1_production_dr_rl ===")
-            for pol in policies:
-                trace = sim.run_episode(pol, scenario, stop_on_fall=True)
-                s = trace.summary_dict()
-                status = f"FELL at {s['fall_time_s']}s ({s['fall_reason']})" if s["fell"] else "SURVIVED"
-                print(
-                    f"  [{pol.name:20s}] {status:38s} | dist={s['distance_m']:5.2f}m | "
-                    f"vx={trace.mean_vx_m_s:+5.2f}m/s | HF={s['hf_torque_chatter_pct']:4.1f}%"
-                )
-                time.sleep(0.8)
-
-            print("\nShowdown finished! Close the MuJoCo window to exit.")
-            while viewer.is_running():
-                time.sleep(0.05)
-                viewer.sync()
+        episodes = [
+            ViewerEpisode(
+                label="go1_naive_rl",
+                policy=policies[0],
+                scenario=scenario,
+                badge="BLOCK (1/8) — Dive-Bomb Hack",
+            ),
+            ViewerEpisode(
+                label="go1_production_dr_rl",
+                policy=policies[1],
+                scenario=scenario,
+                badge="PASS (8/8) — DR + Hardware Reg.",
+            ),
+        ]
+        launch_interactive_viewer(
+            sim,
+            episodes,
+            title="Project 2 RL Showdown: go1_naive_rl vs. go1_production_dr_rl",
+            realtime=realtime,
+            autoplay=autoplay,
+        )
     else:
         execute_headless()
 
@@ -412,11 +398,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Run the real RL showdown (go1_naive_rl vs. go1_production_dr_rl) on warehouse_stress."
     )
-    parser.add_argument("--viewer", action="store_true", help="Launch live 3D MuJoCo viewer (use mjpython on macOS).")
+    parser.add_argument("--viewer", action="store_true", help="Launch interactive 3D MuJoCo viewer (use mjpython on macOS).")
     parser.add_argument("--fast", action="store_true", help="Run viewer without real-time sleep.")
+    parser.add_argument("--autoplay", action="store_true", help="Auto-play all episodes with a 1.5s countdown.")
     parser.add_argument("--out-dir", type=Path, default=None, help="Output directory for headless renders/SVG.")
     args = parser.parse_args()
-    run_showdown(use_viewer=args.viewer, realtime=not args.fast, out_dir=args.out_dir)
+    run_showdown(
+        use_viewer=args.viewer,
+        realtime=not args.fast,
+        autoplay=args.autoplay,
+        out_dir=args.out_dir,
+    )
 
 
 if __name__ == "__main__":
