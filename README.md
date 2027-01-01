@@ -19,7 +19,7 @@ Both policies were trained locally with the **exact same** `50 → 24 → 12` PM
 
 ---
 
-## Unified 5-Policy Release Gate Scorecard
+## Unified 7-Policy Release Gate Scorecard
 
 Full per-gate breakdown: **[`docs/RELEASE_SCORECARD.md`](docs/RELEASE_SCORECARD.md)** · Deep engineering analysis: **[`docs/SYSTEMS_POSTMORTEM.md`](docs/SYSTEMS_POSTMORTEM.md)**
 
@@ -28,6 +28,8 @@ Full per-gate breakdown: **[`docs/RELEASE_SCORECARD.md`](docs/RELEASE_SCORECARD.
 | `smooth_trot_baseline` | Hand-tuned trot | **PASS** | `8/8` | `+0.23 m/s` | `0/7` | `3.5%` | `47.0°C` | `0.38%` | `μ≥0.35 / 50 ms / +4.5 kg / 100 N` |
 | `vibrating_penguin_hack` | Zero-fall chatter bug | **BLOCK** | `3/8` | `-0.02 m/s` | `0/7` | **`57.8%`** | `59.3°C` | `0.59%` | `NONE` |
 | `fragile_high_gain_sim` | High-gain latency cliff | **BLOCK** | `3/8` | `+0.22 m/s` | `4/7` | `7.7%` | `73.5°C` | `9.65%` | `μ≥0.85 / 10 ms / +4.5 kg / 0 N` |
+| `go1_naive_ppo` | **Real GPU PPO (GDM, 20M)** | **BLOCK** | `4/8` | **`+0.68 m/s`** | `0/7` | **`27.4%`** | **`78.8°C`** | **`12.76%`** | `NONE` *(passes G1–G4, fails ALL C1–C4!)* |
+| `go1_production_dr_ppo` | **Real GPU PPO (GDM, 40M)** | **BLOCK** | `5/8` | **`+0.00 m/s`** | `0/7` | **`50.0%`** | `35.1°C` | `0.12%` | `NONE` *(Cowardly Statue freeze hack)* |
 | `go1_naive_rl` | **Real RL (ARS-V2t)** | **BLOCK** | `1/8` | `+1.54 m/s` *(FELL)* | **`7/7`** | `8.8%` | **`113.1°C`** | **`29.74%`** | `NONE` |
 | `go1_production_dr_rl` | **Real RL (ARS-V2t DR)** | **PASS** | `8/8` | **`+0.49 m/s`** | `0/7` | **`3.3%`** | **`44.3°C`** | **`0.19%`** | **`μ≥0.20 / 50 ms / +4.5 kg / 130 N`** |
 
@@ -85,11 +87,13 @@ python3 -m venv .venv
 # 1. Run full verification suite (Milestones 1–4)
 .venv/bin/pytest -v
 
-# 2. Watch the REAL RL showdown live in 3D MuJoCo (macOS: use mjpython)
-.venv/bin/mjpython scripts/demo_rl_showdown.py --viewer
+# 2. Watch ALL 4 real RL policies (Colab GPU PPO + Local ARS) live in 3D MuJoCo (macOS: use mjpython)
+.venv/bin/mjpython scripts/demo_rl_showdown.py --viewer --ppo
 
-# 3. Re-run the unified 5-policy 8-gate certifier + 4-axis ODD cliff sweeps (~5 s)
-.venv/bin/python scripts/run_release_gate.py --include-trained
+# 3. Re-run the unified 7-policy 8-gate certifier + 4-axis ODD cliff sweeps (~7.5 s)
+.venv/bin/python scripts/run_release_gate.py --include-trained \
+  --checkpoint policies/go1_naive_ppo.npz \
+  --checkpoint policies/go1_production_dr_ppo.npz
 # Exports outputs/milestone2/{release_gate_report.json, RELEASE_SCORECARD.md, release_dashboard.html}
 
 # 4. Re-train both RL policies locally via parallel ARS-V2t (~24 s on 8 cores)
@@ -119,8 +123,10 @@ mujoco-rl-release-gate/
 ├── notebooks/
 │   └── train_go1_mujoco_playground.ipynb # Colab T4 GPU JAX/MJX Brax PPO notebook
 ├── policies/
-│   ├── go1_naive_rl.npz                  # Trained ARS-V2t dive-bomb reward hack (BLOCK 1/8)
-│   └── go1_production_dr_rl.npz          # Trained ARS-V2t DR policy (PASS 8/8)
+│   ├── go1_naive_ppo.npz                 # Colab T4 GPU PPO: 20M steps, G1-G4 pass / C1-C4 block (4/8)
+│   ├── go1_production_dr_ppo.npz         # Colab T4 GPU PPO: 40M steps, Cowardly Statue freeze (5/8)
+│   ├── go1_naive_rl.npz                  # Local ARS-V2t dive-bomb reward hack (BLOCK 1/8)
+│   └── go1_production_dr_rl.npz          # Local ARS-V2t DR policy (PASS 8/8)
 ├── scripts/
 │   ├── demo_milestone1.py                # Smooth Trot vs. Vibrating Penguin 3D demo
 │   ├── demo_rl_showdown.py               # Live 3D RL showdown + showcase image/SVG exporter

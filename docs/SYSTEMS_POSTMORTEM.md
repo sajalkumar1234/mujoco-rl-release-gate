@@ -2,7 +2,7 @@
 
 > **Subject:** Unitree Go1 12-DoF Quadruped Sim-to-Sim Reality-Gap & Hardware-Health Certification (`mujoco-rl-release-gate`)
 > **Physics Twin:** 500 Hz MuJoCo (`google-deepmind/mujoco_menagerie` `unitree_go1`, `dt = 0.002 s`) with 50 Hz policy clock
-> **Policies Audited:** 3 diagnostic baselines + 2 real ARS-V2t trained MLP checkpoints (`policies/*.npz`)
+> **Policies Audited:** 3 diagnostic baselines + 2 local ARS-V2t checkpoints + 2 real Colab T4 GPU Brax PPO (`mujoco_playground`) checkpoints (`policies/*.npz`)
 
 ---
 
@@ -27,6 +27,8 @@ All metrics below are generated directly from the full 5-policy certification ru
 | `smooth_trot_baseline` | Hand-tuned trot | **PASS** | `8/8` | `+0.23 m/s` | `0/7` | `3.5%` | `5.39 A` / `47.0°C` | `0.38%` | `0.035 m/s` / `5.5 rad/s` | `μ≥0.35 / 50 ms / +4.5 kg / 100 N` |
 | `vibrating_penguin_hack` | Diagnostic chatter bug | **BLOCK** | `3/8` | `-0.02 m/s` | `0/7` | **`57.8%`** | `7.23 A` / `59.3°C` | `0.59%` | `0.118 m/s` / `19.7 rad/s` | `NONE` |
 | `fragile_high_gain_sim` | Diagnostic high-gain | **BLOCK** | `3/8` | `+0.22 m/s` | `4/7` | `7.7%` | `9.57 A` / `73.5°C` | `9.65%` | `0.072 m/s` / `15.3 rad/s` | `μ≥0.85 / 10 ms / +4.5 kg / 0 N` |
+| `go1_naive_ppo` | **Real GPU PPO (GDM, 20M)** | **BLOCK** | `4/8` | **`+0.68 m/s`** | `0/7` | **`27.4%`** | **`11.56 A` / `78.8°C`** | **`12.76%`** | `0.035 m/s` / **`29.2 rad/s`** | `NONE` |
+| `go1_production_dr_ppo` | **Real GPU PPO (GDM, 40M)** | **BLOCK** | `5/8` | **`+0.00 m/s`** | `0/7` | **`50.0%`** | `2.71 A` / `35.1°C` | `0.12%` | `0.001 m/s` / `5.0 rad/s` | `NONE` |
 | `go1_naive_rl` | **Real RL (ARS-V2t)** | **BLOCK** | `1/8` | `+1.54 m/s` *(FELL)* | **`7/7`** | `8.8%` | **`13.45 A` / `113.1°C`** | **`29.74%`** | `0.184 m/s` / `25.3 rad/s` | `NONE` |
 | `go1_production_dr_rl` | **Real RL (ARS-V2t DR)** | **PASS** | `8/8` | **`+0.49 m/s`** | `0/7` | **`3.3%`** | **`4.83 A` / `44.3°C`** | **`0.19%`** | **`0.026 m/s`** / `5.7 rad/s` | **`μ≥0.20 / 50 ms / +4.5 kg / 130 N`** |
 
@@ -63,7 +65,20 @@ All metrics below are generated directly from the full 5-policy certification ru
 
 ---
 
-## 4. Why `go1_production_dr_rl` Beat Even the Hand-Tuned Baseline
+## 4. Real Google DeepMind `mujoco_playground` GPU PPO Audit (Colab T4)
+
+Using [`notebooks/train_go1_mujoco_playground.ipynb`](../notebooks/train_go1_mujoco_playground.ipynb) (`playground==0.2.0`, pure JAX/MJX backend, Brax PPO on a free Colab Tesla T4 GPU), we trained two full **`48 → 512 → 256 → 128 → 12`** (`silu`, ~750 KB `.npz`) policies on Google DeepMind's official `Go1JoystickFlatTerrain` task and evaluated them straight through our local 500 Hz MuJoCo release gate.
+
+- **Critical Sim-to-Sim Observation-Contract Adapter Discovered:** `Go1JoystickFlatTerrain._get_obs()` orders its 48-dim `state` vector as `[linvel, gyro, grav, q_rel, qd, last_raw_act, cmd]` (putting `cmd` at indices `[45:48]` and unscaled `tanh` `last_act` at `[33:45]`), whereas `Go1EvalSim` places `cmd` at `[9:12]` and scaled `last_action` at `[36:48]`. Adding automatic metadata-driven remapping in `MujocoPlaygroundMLPPolicy` (`is_playground_go1_layout`) unlocked zero-shot velocity tracking immediately (`+0.68 / +0.99 / +1.37 m/s` for commanded `0.65 / 1.00 / 1.40 m/s`!).
+- **`go1_naive_ppo` (20M steps, no DR, zero hardware penalties) → `BLOCK (4/8)` — Real GPU-Trained "Vibrating Penguin":**
+  - **Passed every survival gate (`G1–G4`):** `+0.68 m/s` nominal, **`0/7` in-ODD falls**, `0/2` latency falls, and `100%` `14 mm` seam clearance. A standard task/fall-rate QA pipeline would have **approved this policy for deployment**.
+  - **Failed every hardware-health gate (`C1–C4`):** **`27.4%` >15 Hz torque FFT chatter**, **`11.56 A / 78.8°C eq` winding temperature**, **`12.76%` torque saturation duty cycle**, and **`29.2 rad/s` action rate** — organically proving that real GPU PPO without hardware regularization discovers high-frequency joint hammering that destroys gearboxes and motors.
+- **`go1_production_dr_ppo` (40M steps, full DR + heavy penalties) → `BLOCK (5/8)` — Real GPU-Trained "Cowardly Statue":**
+  - With only 40M steps (one-fifth of GDM's 200M default DR budget) under strong torque/action-rate/orientation/stand-still penalties, PPO settled into the classic **freeze local optimum**: **`+0.00 m/s`**, `0/7` falls, cool `35.1°C eq`, and `0.12%` saturation — immediately caught and blocked by `G1`, `G4`, and `C1` (`50.0%` standing micro-jitter).
+
+---
+
+## 5. Why `go1_production_dr_rl` Beat Even the Hand-Tuned Baseline
 
 `go1_production_dr_rl` used the **exact same** `50 → 24 → 12` PMTG MLP architecture and local ARS-V2t optimizer (`32` iterations; total training wall time for *both* RL policies combined: **`23.9 s`** on 8 CPU workers). Two systems changes flipped the outcome from `1/8 BLOCK` to `8/8 PASS`:
 
@@ -84,7 +99,7 @@ The result wasn't merely "safe" — it strictly dominated the hand-tuned `smooth
 
 ---
 
-## 5. MuJoCo Engineering Lessons (Bugs Caught & Solved)
+## 6. MuJoCo Engineering Lessons (Bugs Caught & Solved)
 
 Building a trustworthy release gate required catching four subtle simulation traps that silently invalidate naive evaluations:
 
@@ -102,7 +117,7 @@ Building a trustworthy release gate required catching four subtle simulation tra
 
 ---
 
-## 6. Sim-to-Real Transfer Roadmap
+## 7. Sim-to-Real Transfer Roadmap
 
 This repository covers the **zero-hardware sim-to-sim release gate**. Moving `go1_production_dr_rl` onto a physical Unitree Go1 requires three targeted next steps:
 

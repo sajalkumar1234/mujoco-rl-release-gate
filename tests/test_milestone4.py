@@ -32,6 +32,8 @@ EXPECTED_VERDICTS = {
     "smooth_trot_baseline": "PASS",
     "vibrating_penguin_hack": "BLOCK",
     "fragile_high_gain_sim": "BLOCK",
+    "go1_naive_ppo": "BLOCK",
+    "go1_production_dr_ppo": "BLOCK",
     "go1_naive_rl": "BLOCK",
     "go1_production_dr_rl": "PASS",
 }
@@ -184,3 +186,25 @@ def test_interactive_viewer_stepper_pause_replay_reset_slowmo_and_switch() -> No
                         raise AssertionError("set_texts() must NEVER be called inside `with viewer.lock():`!")
 
     sim.close()
+
+
+def test_colab_gpu_ppo_checkpoints_load_and_track_velocity() -> None:
+    naive_ppo = MujocoPlaygroundMLPPolicy(
+        PROJECT_ROOT / "policies" / "go1_naive_ppo.npz", name="go1_naive_ppo"
+    )
+    dr_ppo = MujocoPlaygroundMLPPolicy(
+        PROJECT_ROOT / "policies" / "go1_production_dr_ppo.npz", name="go1_production_dr_ppo"
+    )
+    assert naive_ppo.is_playground_go1_layout is True
+    assert dr_ppo.is_playground_go1_layout is True
+
+    sim = Go1EvalSim()
+    sc = StressScenario(name="nominal_flat", duration_s=3.0, floor_friction_mu=0.85)
+    naive_trace = sim.run_episode(naive_ppo, sc)
+    dr_trace = sim.run_episode(dr_ppo, sc)
+    sim.close()
+
+    assert not naive_trace.fell
+    assert naive_trace.mean_vx_m_s > 0.40
+    assert not dr_trace.fell
+    assert abs(dr_trace.mean_vx_m_s) < 0.05

@@ -299,10 +299,18 @@ class MujocoPlaygroundMLPPolicy:
         self.metadata: dict[str, Any] = (
             json.loads(str(bundle["metadata"].item())) if "metadata" in bundle else {}
         )
+        # Google DeepMind `Go1JoystickFlatTerrain._get_obs()` orders its 48-dim state as:
+        #   [linvel(0:3), gyro(3:6), grav(6:9), q_rel(9:21), qd(21:33), last_raw_act(33:45), cmd(45:48)]
+        # whereas `Go1EvalSim._build_observation()` places `cmd` at (9:12) and scaled `last_action` at (36:48).
+        self.is_playground_go1_layout: bool = (
+            self.input_dim == 48 and self.metadata.get("env") == "Go1JoystickFlatTerrain"
+        )
         self._filtered_q = self.default_qpos.copy()
+        self._last_raw_action = np.zeros(12, dtype=np.float64)
 
     def reset(self) -> None:
         self._filtered_q = self.default_qpos.copy()
+        self._last_raw_action = np.zeros(12, dtype=np.float64)
 
     def _act_fn(self, x: np.ndarray) -> np.ndarray:
         if self.activation == "elu":
@@ -317,7 +325,11 @@ class MujocoPlaygroundMLPPolicy:
 
     def act(self, obs: np.ndarray, t_s: float) -> np.ndarray:
         x = np.asarray(obs, dtype=np.float64)
-        if self.input_dim == 50 and x.shape[0] == 48:
+        if self.is_playground_go1_layout and x.shape[0] == 48:
+            x = np.concatenate(
+                [x[0:3], x[3:6], x[6:9], x[12:24], x[24:36], self._last_raw_action, x[9:12]]
+            )
+        elif self.input_dim == 50 and x.shape[0] == 48:
             omega = 2.0 * np.pi * self.phase_freq_hz
             x = np.concatenate([x, [np.sin(omega * t_s), np.cos(omega * t_s)]])
         if self.obs_mean is not None and self.obs_std is not None:
@@ -330,6 +342,7 @@ class MujocoPlaygroundMLPPolicy:
                 x = self._act_fn(x)
 
         raw_action = np.tanh(x[:12])
+        self._last_raw_action = raw_action.copy()
         q_target = self.default_qpos + self.action_scale * raw_action
         if self.lpf_alpha < 1.0:
             self._filtered_q = (1.0 - self.lpf_alpha) * self._filtered_q + self.lpf_alpha * q_target

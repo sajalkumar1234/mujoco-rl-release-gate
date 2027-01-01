@@ -301,6 +301,7 @@ def run_showdown(
     use_viewer: bool = False,
     realtime: bool = True,
     autoplay: bool = False,
+    include_ppo: bool = False,
     out_dir: Path | None = None,
 ) -> None:
     sim = Go1EvalSim()
@@ -367,24 +368,53 @@ def run_showdown(
             print(f"  [vector chart        ] saved {svg_path.name}")
 
     if use_viewer:
-        episodes = [
-            ViewerEpisode(
-                label="go1_naive_rl",
-                policy=policies[0],
-                scenario=scenario,
-                badge="BLOCK (1/8) - Dive-Bomb Hack",
-            ),
-            ViewerEpisode(
-                label="go1_production_dr_rl",
-                policy=policies[1],
-                scenario=scenario,
-                badge="PASS (8/8) - DR + Hardware Reg.",
-            ),
-        ]
+        episodes: list[ViewerEpisode] = []
+        if include_ppo:
+            naive_ppo_ckpt = PROJECT_ROOT / "policies" / "go1_naive_ppo.npz"
+            dr_ppo_ckpt = PROJECT_ROOT / "policies" / "go1_production_dr_ppo.npz"
+            if naive_ppo_ckpt.exists():
+                episodes.append(
+                    ViewerEpisode(
+                        label="go1_naive_ppo",
+                        policy=MujocoPlaygroundMLPPolicy(naive_ppo_ckpt, name="go1_naive_ppo"),
+                        scenario=scenario,
+                        badge="BLOCK (4/8) - GPU PPO 27.4% Chatter / 78.8C",
+                    )
+                )
+            if dr_ppo_ckpt.exists():
+                episodes.append(
+                    ViewerEpisode(
+                        label="go1_production_dr_ppo",
+                        policy=MujocoPlaygroundMLPPolicy(dr_ppo_ckpt, name="go1_production_dr_ppo"),
+                        scenario=scenario,
+                        badge="BLOCK (5/8) - GPU PPO 40M Cowardly Statue",
+                    )
+                )
+        episodes.extend(
+            [
+                ViewerEpisode(
+                    label="go1_naive_rl",
+                    policy=policies[0],
+                    scenario=scenario,
+                    badge="BLOCK (1/8) - Local ARS Dive-Bomb Hack",
+                ),
+                ViewerEpisode(
+                    label="go1_production_dr_rl",
+                    policy=policies[1],
+                    scenario=scenario,
+                    badge="PASS (8/8) - Local ARS DR + Hardware Reg.",
+                ),
+            ]
+        )
+        title = (
+            "Project 2 RL Showdown: Colab GPU PPO + Local ARS Policies"
+            if include_ppo
+            else "Project 2 RL Showdown: go1_naive_rl vs. go1_production_dr_rl"
+        )
         launch_interactive_viewer(
             sim,
             episodes,
-            title="Project 2 RL Showdown: go1_naive_rl vs. go1_production_dr_rl",
+            title=title,
             realtime=realtime,
             autoplay=autoplay,
         )
@@ -399,6 +429,7 @@ def main() -> None:
         description="Run the real RL showdown (go1_naive_rl vs. go1_production_dr_rl) on warehouse_stress."
     )
     parser.add_argument("--viewer", action="store_true", help="Launch interactive 3D MuJoCo viewer (use mjpython on macOS).")
+    parser.add_argument("--ppo", action="store_true", help="Include Colab GPU PPO checkpoints (go1_naive_ppo, go1_production_dr_ppo) in viewer.")
     parser.add_argument("--fast", action="store_true", help="Run viewer without real-time sleep.")
     parser.add_argument("--autoplay", action="store_true", help="Auto-play all episodes with a 1.5s countdown.")
     parser.add_argument("--out-dir", type=Path, default=None, help="Output directory for headless renders/SVG.")
@@ -407,6 +438,7 @@ def main() -> None:
         use_viewer=args.viewer,
         realtime=not args.fast,
         autoplay=args.autoplay,
+        include_ppo=args.ppo,
         out_dir=args.out_dir,
     )
 
