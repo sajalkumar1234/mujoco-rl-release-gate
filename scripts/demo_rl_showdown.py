@@ -372,13 +372,13 @@ def run_showdown(
                 label="go1_naive_rl",
                 policy=policies[0],
                 scenario=scenario,
-                badge="BLOCK (1/8) — Dive-Bomb Hack",
+                badge="BLOCK (1/8) - Dive-Bomb Hack",
             ),
             ViewerEpisode(
                 label="go1_production_dr_rl",
                 policy=policies[1],
                 scenario=scenario,
-                badge="PASS (8/8) — DR + Hardware Reg.",
+                badge="PASS (8/8) - DR + Hardware Reg.",
             ),
         ]
         launch_interactive_viewer(

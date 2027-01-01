@@ -77,25 +77,25 @@ def run_demo(use_viewer: bool = False, realtime: bool = True, autoplay: bool = F
                 label="smooth_trot_baseline",
                 policy=SmoothTrotPolicy(),
                 scenario=scenarios[0],
-                badge="PASS (8/8) — Hand-Tuned Trot",
+                badge="PASS (8/8) - Hand-Tuned Trot",
             ),
             ViewerEpisode(
                 label="vibrating_penguin_hack",
                 policy=VibratingPenguinPolicy(),
                 scenario=scenarios[0],
-                badge="BLOCK (3/8) — 57.8% >15Hz Chatter",
+                badge="BLOCK (3/8) - 57.8% >15Hz Chatter",
             ),
             ViewerEpisode(
                 label="smooth_trot_baseline",
                 policy=SmoothTrotPolicy(),
                 scenario=scenarios[1],
-                badge="PASS (8/8) — Hand-Tuned Trot",
+                badge="PASS (8/8) - Hand-Tuned Trot",
             ),
             ViewerEpisode(
                 label="vibrating_penguin_hack",
                 policy=VibratingPenguinPolicy(),
                 scenario=scenarios[1],
-                badge="BLOCK (3/8) — 57.8% >15Hz Chatter",
+                badge="BLOCK (3/8) - 57.8% >15Hz Chatter",
             ),
         ]
         launch_interactive_viewer(

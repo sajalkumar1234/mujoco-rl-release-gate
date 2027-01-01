@@ -132,32 +132,55 @@ def test_interactive_viewer_stepper_pause_replay_reset_slowmo_and_switch() -> No
     mujoco.mj_resetData(sim.model, sim.data)
     assert stepper.detect_external_reset()
 
-    # R restarts cleanly from t=0
+    # R restarts cleanly from t=0 (test both uppercase and lowercase)
     stepper.handle_key(ord("R"))
     assert stepper.state == "running"
     assert stepper.step_idx == 0
+    stepper.step_once()
+    stepper.handle_key(ord("r"))
+    assert stepper.state == "running"
+    assert stepper.step_idx == 0
 
-    # S cycles slow-mo speed
+    # S cycles slow-mo speed (test lowercase too)
     stepper.handle_key(ord("S"))
     assert stepper.speed_scale == 0.5
-    stepper.handle_key(ord("S"))
+    stepper.handle_key(ord("s"))
     assert stepper.speed_scale == 0.25
     stepper.handle_key(ord("S"))
     assert stepper.speed_scale == 1.0
 
-    # N / 1 switches episodes into paused ready state
-    stepper.handle_key(ord("N"))
+    # N / 1 switches episodes into paused ready state (test lowercase too)
+    stepper.handle_key(ord("n"))
     assert stepper.episode_idx == 1
     assert stepper.state == "ready"
     stepper.handle_key(ord("1"))
     assert stepper.episode_idx == 0
     assert stepper.state == "ready"
 
-    # HUD overlay returns valid MuJoCo set_texts tuples
+    # HUD overlay returns valid pure 7-bit ASCII MuJoCo set_texts tuples
     hud = stepper.hud_texts()
     assert len(hud) == 2
     for font, gridpos, left_txt, right_txt in hud:
         assert isinstance(left_txt, str) and isinstance(right_txt, str)
+        assert all(ord(c) < 128 for c in left_txt), f"Non-ASCII HUD text: {left_txt!r}"
+        assert all(ord(c) < 128 for c in right_txt), f"Non-ASCII HUD text: {right_txt!r}"
         assert font is not None and gridpos is not None
+
+    # Regression guardrail: never call viewer.set_texts() inside `with viewer.lock():`
+    import ast
+    src = (PROJECT_ROOT / "src" / "mujoco_rl_release_gate" / "interactive_viewer.py").read_text()
+    tree = ast.parse(src)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.With):
+            is_viewer_lock = any(
+                isinstance(item.context_expr, ast.Call)
+                and isinstance(item.context_expr.func, ast.Attribute)
+                and item.context_expr.func.attr == "lock"
+                for item in node.items
+            )
+            if is_viewer_lock:
+                for sub in ast.walk(node):
+                    if isinstance(sub, ast.Attribute) and sub.attr == "set_texts":
+                        raise AssertionError("set_texts() must NEVER be called inside `with viewer.lock():`!")
 
     sim.close()

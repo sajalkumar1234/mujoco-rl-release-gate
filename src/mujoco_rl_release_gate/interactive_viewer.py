@@ -238,6 +238,8 @@ class InteractiveEpisodeStepper:
 
     def handle_key(self, keycode: int) -> None:
         """Handle a keyboard command from the MuJoCo viewer window."""
+        if 97 <= keycode <= 122:  # normalize lowercase a-z -> A-Z
+            keycode -= 32
         if keycode == KEY_SPACE:
             if self.state in ("ready", "paused"):
                 self.state = "running"
@@ -269,17 +271,17 @@ class InteractiveEpisodeStepper:
 
     def _status_line(self) -> str:
         if self.state == "ready":
-            return "READY (PAUSED AT t=0)  —  Press SPACE to start"
+            return "READY (PAUSED AT t=0)  -  Press SPACE to start"
         if self.state == "countdown":
             return f"STARTING IN {self.countdown_remaining_s:.1f}s  (SPACE to pause)"
         if self.state == "running":
             return f"RUNNING ({self.speed_scale:g}x)"
         if self.state == "paused":
-            return f"PAUSED ({self.speed_scale:g}x)  —  SPACE to resume, R to restart"
+            return f"PAUSED ({self.speed_scale:g}x)  -  SPACE to resume, R to restart"
         if self.state == "fell":
             t_str = f"{self.fall_time_s:.3f}s" if self.fall_time_s is not None else f"{self.last_sim_time:.3f}s"
-            return f"FELL at {t_str}  —  SPACE / R / Reset to replay"
-        return "FINISHED  —  SPACE / R / Reset to replay, N for next"
+            return f"FELL at {t_str}  -  SPACE / R / Reset to replay"
+        return "FINISHED  -  SPACE / R / Reset to replay, N for next"
 
     def hud_texts(self) -> list[tuple[Any, Any, str, str]]:
         """Build MuJoCo viewer overlay tuples for `viewer.set_texts(...)`."""
@@ -300,11 +302,11 @@ class InteractiveEpisodeStepper:
             f"tilt={self.tilt_deg:.1f} deg"
         )
 
-        bottom_left_keys = "SPACE\nR / Reset\n1-N / N / P\nS\nA"
+        bottom_left_keys = "SPACE\nR / Backspace\n1-N / N / P\nS\nA"
         bottom_left_vals = (
-            "Play / Pause / Replay\n"
-            "Restart from t=0 (or click left-panel Reset button)\n"
-            "Switch policy / episode\n"
+            "Play / Pause / Replay from t=0\n"
+            "Restart current run from t=0\n"
+            "Switch policy (starts paused)\n"
             f"Slow-mo speed (current: {self.speed_scale:g}x)\n"
             f"Auto-play all w/ 1.5s countdown ({'ON' if self.auto_sequence else 'OFF'})"
         )
@@ -343,31 +345,39 @@ def launch_interactive_viewer(
     def on_key(keycode: int) -> None:
         key_queue.put(int(keycode))
 
-    print(f"\n=== {title} ===")
-    print(f"Loaded {len(episodes)} episode(s):")
+    print(f"\n=== {title} ===", flush=True)
+    print(f"Loaded {len(episodes)} episode(s):", flush=True)
     for idx, ep in enumerate(episodes, start=1):
-        badge_str = f" — {ep.badge}" if ep.badge else ""
-        print(f"  [{idx}] {ep.label} ({ep.scenario.name}){badge_str}")
-    print("\nControls inside the 3D MuJoCo window:")
-    print("  SPACE             : Play / Pause / Replay current episode")
-    print("  R or Reset button : Restart current episode from t=0 (left sidebar has Reset!)")
-    print("  1-N / N / P       : Switch policy / episode (starts paused at t=0)")
-    print("  S                 : Cycle playback speed (1.0x / 0.5x / 0.25x slow-mo)")
-    print("  A                 : Auto-play all episodes with a 1.5s countdown")
+        badge_str = f" - {ep.badge}" if ep.badge else ""
+        print(f"  [{idx}] {ep.label} ({ep.scenario.name}){badge_str}", flush=True)
+    print("\nControls inside the 3D MuJoCo window:", flush=True)
+    print("  SPACE             : Play / Pause / Replay current episode", flush=True)
+    print("  R or Reset button : Restart current episode from t=0 (left sidebar has Reset!)", flush=True)
+    print("  1-N / N / P       : Switch policy / episode (starts paused at t=0)", flush=True)
+    print("  S                 : Cycle playback speed (1.0x / 0.5x / 0.25x slow-mo)", flush=True)
+    print("  A                 : Auto-play all episodes with a 1.5s countdown", flush=True)
     if not autoplay:
-        print("\nStarting PAUSED at t = 0.00 s so nothing happens abruptly — press SPACE when ready!\n")
+        print("\nStarting PAUSED at t = 0.00 s so nothing happens abruptly - press SPACE when ready!\n", flush=True)
     else:
-        print("\nAuto-play enabled — starting with a 1.5 s countdown!\n")
+        print("\nAuto-play enabled - starting with a 1.5 s countdown!\n", flush=True)
 
-    with mujoco.viewer.launch_passive(sim.model, sim.data, key_callback=on_key) as viewer:
+    with mujoco.viewer.launch_passive(
+        sim.model,
+        sim.data,
+        key_callback=on_key,
+        show_left_ui=True,
+        show_right_ui=False,
+    ) as viewer:
         viewer.cam.type = mujoco.mjtCamera.mjCAMERA_TRACKING
         viewer.cam.trackbodyid = sim.trunk_body_id
         viewer.cam.azimuth = 135
         viewer.cam.elevation = -18
         viewer.cam.distance = 1.65
 
-        with viewer.lock():
-            viewer.set_texts(stepper.hud_texts())
+        # CRITICAL: viewer.set_texts() locks internally in MuJoCo 4.2.
+        # Always call it OUTSIDE `with viewer.lock():` to prevent AB-BA deadlock on macOS.
+        last_hud = stepper.hud_texts()
+        viewer.set_texts(last_hud)
         viewer.sync()
 
         last_wall = time.perf_counter()
@@ -392,26 +402,27 @@ def launch_interactive_viewer(
                     stepper.handle_key(kc)
                     if stepper.episode_idx != prev_ep:
                         ep = stepper.current_episode
-                        print(f"  -> Switched to [{stepper.episode_idx + 1}/{len(episodes)}] {ep.label} ({ep.scenario.name})")
+                        print(f"  -> Switched to [{stepper.episode_idx + 1}/{len(episodes)}] {ep.label} ({ep.scenario.name})", flush=True)
                     elif stepper.speed_scale != prev_speed:
-                        print(f"  -> Playback speed: {stepper.speed_scale:g}x")
+                        print(f"  -> Playback speed: {stepper.speed_scale:g}x", flush=True)
                     elif stepper.state == "running" and prev_state in ("ready", "paused", "fell", "finished"):
-                        print(f"  -> Playing {stepper.current_episode.label} from t={stepper.last_sim_time:.2f}s ({stepper.speed_scale:g}x)")
+                        print(f"  -> Playing {stepper.current_episode.label} from t={stepper.last_sim_time:.2f}s ({stepper.speed_scale:g}x)", flush=True)
 
                 # 2. Catch clicks on MuJoCo's native left-sidebar 'Reset' button
                 if stepper.detect_external_reset():
                     stepper.load_episode(stepper.episode_idx, auto_play=True)
                     print(
                         f"  -> Reset button clicked: restarting {stepper.current_episode.label} "
-                        f"from t=0.00s ({stepper.speed_scale:g}x)"
+                        f"from t=0.00s ({stepper.speed_scale:g}x)",
+                        flush=True,
                     )
 
                 # 3. Advance countdown / auto-play hold timers
                 event = stepper.advance_timers(wall_dt)
                 if event == "started":
-                    print(f"  -> Starting {stepper.current_episode.label} ({stepper.speed_scale:g}x)")
+                    print(f"  -> Starting {stepper.current_episode.label} ({stepper.speed_scale:g}x)", flush=True)
                 elif event == "auto_next":
-                    print(f"  -> Next up: {stepper.current_episode.label} (countdown {stepper.default_countdown_s:.1f}s)")
+                    print(f"  -> Next up: {stepper.current_episode.label} (countdown {stepper.default_countdown_s:.1f}s)", flush=True)
 
                 # 4. Step physics when running
                 if stepper.state == "running":
@@ -422,17 +433,22 @@ def launch_interactive_viewer(
                             if stepper.state == "fell":
                                 print(
                                     f"  [{stepper.current_episode.label}] FELL at {stepper.fall_time_s:.3f}s "
-                                    f"({stepper.fall_reason}) | dist={stepper.distance_m:+.2f}m"
+                                    f"({stepper.fall_reason}) | dist={stepper.distance_m:+.2f}m",
+                                    flush=True,
                                 )
                             elif stepper.state == "finished":
                                 print(
                                     f"  [{stepper.current_episode.label}] FINISHED | "
-                                    f"dist={stepper.distance_m:+.2f}m | vx={stepper.mean_vx_m_s:+.2f}m/s"
+                                    f"dist={stepper.distance_m:+.2f}m | vx={stepper.mean_vx_m_s:+.2f}m/s",
+                                    flush=True,
                                 )
                             break
 
-                viewer.set_texts(stepper.hud_texts())
+                hud = stepper.hud_texts()
 
+            if hud != last_hud:
+                viewer.set_texts(hud)
+                last_hud = hud
             viewer.sync()
 
             if steps_done > 0 and realtime:
